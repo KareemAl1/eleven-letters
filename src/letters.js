@@ -4,10 +4,11 @@ export function weight(w, h) {
   const stem = Math.min(0.31 * w, 0.25 * h);
   return { stem, bar: Math.min(stem * 0.9, 0.19 * h) };
 }
-const arc = (cx, cy, rx, ry, a, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => {
-  const t = a + ((b - a) * i) / n;
-  return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
-});
+const arc = (cx, cy, rx, ry, a, b, n = 18) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = a + ((b - a) * i) / n;
+    return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
+  });
 export const shapes = {
   A(w, h) {
     const { stem, bar } = weight(w, h),
@@ -19,18 +20,55 @@ export const shapes = {
       left = (y) => xa * (1 - y / h),
       peak = Math.max(h * 0.16, h * (1 - (w / 2 - foot) / xa));
     return [
-      [[xa, 0], [w - xa, 0], [w, h], [w - foot, h], [w - left(low) - foot, low], [left(low) + foot, low], [foot, h], [0, h]],
-      [[w / 2, peak], [w - left(high) - foot, high], [left(high) + foot, high]],
+      [
+        [xa, 0],
+        [w - xa, 0],
+        [w, h],
+        [w - foot, h],
+        [w - left(low) - foot, low],
+        [left(low) + foot, low],
+        [foot, h],
+        [0, h],
+      ],
+      [
+        [w / 2, peak],
+        [w - left(high) - foot, high],
+        [left(high) + foot, high],
+      ],
     ];
   },
   E(w, h) {
     const { stem, bar } = weight(w, h),
       m = (h - bar) / 2;
-    return [[[0, 0], [w, 0], [w, bar], [stem, bar], [stem, m], [w * 0.92, m], [w * 0.92, m + bar], [stem, m + bar], [stem, h - bar], [w, h - bar], [w, h], [0, h]]];
+    return [
+      [
+        [0, 0],
+        [w, 0],
+        [w, bar],
+        [stem, bar],
+        [stem, m],
+        [w * 0.92, m],
+        [w * 0.92, m + bar],
+        [stem, m + bar],
+        [stem, h - bar],
+        [w, h - bar],
+        [w, h],
+        [0, h],
+      ],
+    ];
   },
   L(w, h) {
     const { stem, bar } = weight(w, h);
-    return [[[0, 0], [stem, 0], [stem, h - bar], [w, h - bar], [w, h], [0, h]]];
+    return [
+      [
+        [0, 0],
+        [stem, 0],
+        [stem, h - bar],
+        [w, h - bar],
+        [w, h],
+        [0, h],
+      ],
+    ];
   },
   M(w, h) {
     const stem = weight(w, h).stem * 0.93,
@@ -39,11 +77,39 @@ export const shapes = {
       thick = Math.min(h * 0.4, stem * 0.62 * Math.hypot(1, slope)),
       tip = dip + thick,
       arm = Math.max(h * 0.2, tip - slope * (w / 2 - stem));
-    return [[[0, 0], [stem * 1.08, 0], [w / 2, dip], [w - stem * 1.08, 0], [w, 0], [w, h], [w - stem, h], [w - stem, arm], [w / 2, tip], [stem, arm], [stem, h], [0, h]]];
+    return [
+      [
+        [0, 0],
+        [stem * 1.08, 0],
+        [w / 2, dip],
+        [w - stem * 1.08, 0],
+        [w, 0],
+        [w, h],
+        [w - stem, h],
+        [w - stem, arm],
+        [w / 2, tip],
+        [stem, arm],
+        [stem, h],
+        [0, h],
+      ],
+    ];
   },
   N(w, h) {
     const { stem } = weight(w, h);
-    return [[[0, 0], [stem * 1.02, 0], [w - stem, h * 0.6], [w - stem, 0], [w, 0], [w, h], [w - stem * 1.02, h], [stem, h * 0.4], [stem, h], [0, h]]];
+    return [
+      [
+        [0, 0],
+        [stem * 1.02, 0],
+        [w - stem, h * 0.6],
+        [w - stem, 0],
+        [w, 0],
+        [w, h],
+        [w - stem * 1.02, h],
+        [stem, h * 0.4],
+        [stem, h],
+        [0, h],
+      ],
+    ];
   },
   R(w, h) {
     const { stem, bar } = weight(w, h),

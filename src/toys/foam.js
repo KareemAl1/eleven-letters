@@ -31,7 +31,7 @@ export default class Foam {
     this.stop = 1.5;
   }
   step(dt) {
-    if (this.stop && (this.stop -= dt) <= 0) (this.stop = 0), (this.go = false);
+    if (this.stop && (this.stop -= dt) <= 0) ((this.stop = 0), (this.go = false));
     const top = this.stop ? 0.5 : 1;
     this.speed = this.go ? Math.min(top, this.speed + dt * 0.75) : Math.max(0, this.speed - dt * 1.3);
     const was = Math.floor(this.phase);
@@ -50,7 +50,7 @@ export default class Foam {
     this.lean.to = this.speed;
     const a = this.squash.step(dt),
       b = this.lean.step(dt);
-    return a || b || this.go || this.speed > 0 || (this.phase % 1 > 0.02);
+    return a || b || this.go || this.speed > 0 || this.phase % 1 > 0.02;
   }
   draw(ctx, b) {
     const { w, h } = b,
@@ -77,7 +77,7 @@ export default class Foam {
       ctx.globalAlpha = clamp(L) * 0.8;
       for (let i = 0; i < 7; i++) {
         const y = h * (0.06 + i * 0.13),
-          l = w * (0.2 + 0.22 * ((i * 37) % 5) / 5) * L,
+          l = w * (0.2 + (0.22 * ((i * 37) % 5)) / 5) * L,
           x = -((this.far * h * (0.5 + ((i * 53) % 7) / 10) + i * w * 0.7) % (b.x + w + b.right + l)) + w + b.right;
         ctx.fillRect(x, y, l, Math.max(1.5, h * 0.008));
       }
@@ -90,10 +90,7 @@ export default class Foam {
           leg = clamp((y / h - 0.42) / 0.58),
           Y = y - leg * foot[side] * h * 0.2 - air,
           k = 1 - q * 0.55 * (y / h) ** 0.5;
-        return [
-          (x - w / 2) * (1 + q * 0.4) + w / 2 + (1 - y / h) * skew * h * 0.7 - skew * h * 0.2 + leg * (side ? -go : go) * 1.1,
-          h - (h - Y) * (1 - q * 0.5) * (k > 0 ? 1 : 1),
-        ];
+        return [(x - w / 2) * (1 + q * 0.4) + w / 2 + (1 - y / h) * skew * h * 0.7 - skew * h * 0.2 + leg * (side ? -go : go) * 1.1, h - (h - Y) * (1 - q * 0.5) * (k > 0 ? 1 : 1)];
       },
       // enough points along each side for it to bend
       pts = [];
@@ -130,7 +127,12 @@ export default class Foam {
       ctx.stroke();
     }
     for (const x of [0, w - stem]) {
-      const sole = [[x, h * 0.93], [x + stem, h * 0.93], [x + stem, h * 1.02], [x, h * 1.02]].map(T);
+      const sole = [
+        [x, h * 0.93],
+        [x + stem, h * 0.93],
+        [x + stem, h * 1.02],
+        [x, h * 1.02],
+      ].map(T);
       ctx.beginPath();
       sole.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0] + (i === 0 || i === 3 ? -2 : 2), p[1]));
       ctx.fillStyle = '#ff4d3d';

@@ -1,0 +1,9 @@
+asset,where,made with,licence,ships with the site,notes
+Letters and wall,drawn live,our own code (src),own work,yes,2D canvas
+Films and stills,public/film,screen recordings of the projects themselves,own work,yes,each project lists its own sources in its own repository
+Paper of the R,public/paper,"Storm by Hand's paint sheets, torn again by tools/paper.py",own work,yes,"flat paint texture made with Z-Image-Turbo (Apache-2.0) on one PC, then cut, torn and shaded by our code; see SOURCES.csv in github.com/KareemAl1/storm-by-hand"
+Archivo typeface,web font,"@fontsource-variable/archivo 5.3.1, by Omnibus-Type",SIL Open Font License 1.1,yes,licence text in public/licences.txt
+Sounds,src/sound.js,made in the browser with Web Audio,own work,yes,no sound files
+Vite,build tool,npm vite,MIT,no,
+playwright-core,checks,npm playwright-core,Apache-2.0,no,
+Prettier,formatting,npm prettier,MIT,no,

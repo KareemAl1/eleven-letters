@@ -21,7 +21,13 @@ export default class Strings {
       up = (t / RUN / w) * h,
       peak = (0.06 + STEM / RUN) * h - up,
       foot = h - up;
-    return [[t, 0], [RUN * w, foot], [w / 2, peak], [w - RUN * w, foot], [w - t, 0]];
+    return [
+      [t, 0],
+      [RUN * w, foot],
+      [w / 2, peak],
+      [w - RUN * w, foot],
+      [w - t, 0],
+    ];
   }
   pluck(i, force) {
     const f = clamp(force, 0.15, 1);

@@ -66,8 +66,14 @@ export default class Apple {
     if (y < 0.1 * b.h) this.leaf.v += Math.max(-1, Math.min(1, vx / 900));
   }
   demo(b) {
-    const free = [[0.17, 0.78], [0.72, 0.42], [0.84, 0.9], [0.44, 0.1], [0.3, 0.5]].find(([u, v]) => this.solid(u, v, b));
-    if (this.bites.length > 2 || !free) (this.grow.to = 0), (this.again = 0.5);
+    const free = [
+      [0.17, 0.78],
+      [0.72, 0.42],
+      [0.84, 0.9],
+      [0.44, 0.1],
+      [0.3, 0.5],
+    ].find(([u, v]) => this.solid(u, v, b));
+    if (this.bites.length > 2 || !free) ((this.grow.to = 0), (this.again = 0.5));
     else this.bite(...free, b);
   }
   step(dt) {
@@ -77,8 +83,8 @@ export default class Apple {
       this.grow.to = 1;
     }
     let on = !!this.again || this.pips.length > 0;
-    for (const q of this.bites) if (q[2] < 1) (q[2] = Math.min(1, q[2] + dt * 9)), (on = true);
-    for (const p of this.pips) (p[3] += 4.6 * dt), (p[0] += p[2] * dt), (p[1] += p[3] * dt), (p[4] += dt);
+    for (const q of this.bites) if (q[2] < 1) ((q[2] = Math.min(1, q[2] + dt * 9)), (on = true));
+    for (const p of this.pips) ((p[3] += 4.6 * dt), (p[0] += p[2] * dt), (p[1] += p[3] * dt), (p[4] += dt));
     this.pips = this.pips.filter((p) => p[1] < 1.4);
     for (const s of [this.shake, this.grow, this.leaf]) on = s.step(dt) || on;
     return on;
@@ -96,7 +102,7 @@ export default class Apple {
       P = this.pad,
       pw = Math.ceil((w + 2 * m) * k),
       ph = Math.ceil((h + 2 * m) * k);
-    if (P.width !== pw || P.height !== ph) (P.width = pw), (P.height = ph);
+    if (P.width !== pw || P.height !== ph) ((P.width = pw), (P.height = ph));
     const c = P.getContext('2d'),
       cut = (r) => {
         c.globalCompositeOperation = 'destination-out';

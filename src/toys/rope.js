@@ -5,7 +5,8 @@ import { clamp } from '../spring.js';
 const ORANGE = ['#ff4b1f', '#cf3410'],
   CHALK = ['#f7efe0', '#cdc0a6'],
   INK = '#0b1a45',
-  N = 34;
+  N = 34,
+  HALF = N / 2;
 class Line {
   constructor(free) {
     this.free = free;
@@ -45,7 +46,16 @@ function lay(ctx, pts, d, from, to, whip) {
   for (let i = 1; i < n; i++) at[i] = at[i - 1] + Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
   const len = at[n - 1],
     a = from * len,
-    b = to * len;
+    b = to * len,
+    nx = new Float32Array(n),
+    ny = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = 2 * Math.max(0, i - 1),
+      q = 2 * Math.min(n - 1, i + 1),
+      m = Math.hypot(pts[q] - pts[p], pts[q + 1] - pts[p + 1]) || 1;
+    nx[i] = -(pts[q + 1] - pts[p + 1]) / m;
+    ny[i] = (pts[q] - pts[p]) / m;
+  }
   let k = 1;
   const P = (s, v) => {
     s = clamp(s, a, b);
@@ -53,12 +63,8 @@ function lay(ctx, pts, d, from, to, whip) {
     while (k > 1 && at[k - 1] > s) k--;
     const t = (s - at[k - 1]) / (at[k] - at[k - 1] || 1),
       i = 2 * k,
-      p = Math.max(0, i - 4),
-      q = Math.min(2 * n - 2, i + 2),
-      tx = pts[q] - pts[p],
-      ty = pts[q + 1] - pts[p + 1],
-      m = Math.hypot(tx, ty) || 1;
-    return [pts[i - 2] + (pts[i] - pts[i - 2]) * t - ((ty / m) * v * d) / 2, pts[i - 1] + (pts[i + 1] - pts[i - 1]) * t + ((tx / m) * v * d) / 2];
+      on = (c, j) => c[j] + (c[k] - c[j]) * t;
+    return [pts[i - 2] + (pts[i] - pts[i - 2]) * t + (on(nx, k - 1) * v * d) / 2, pts[i - 1] + (pts[i + 1] - pts[i - 1]) * t + (on(ny, k - 1) * v * d) / 2];
   };
   const pitch = d * 2.35,
     gap = pitch / 3,
@@ -131,17 +137,14 @@ export default class Rope {
     const d = Math.min(weight(w, h).stem * 1.02, h * 0.23),
       sx = d * 0.62,
       jy = h * 0.5,
+      ex = w - d * 0.4,
       arms = [],
-      stem = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N;
-      stem.push(sx, -up + (h + up + down) * t);
-      // comes in from the upper right, crosses in front, turns behind, leaves to the lower right
-      const s = Math.abs(t - 0.5) * 2,
-        side = t < 0.5 ? -1 : 1,
-        reach = w - d * 0.45 - sx;
-      arms.push(sx + reach * Math.pow(s, 1.12) - d * 0.34 * Math.exp(-((s / 0.12) ** 2)), jy + side * ((h * 0.5 - d * 0.36) * Math.pow(s, 0.92)));
-    }
+      stem = [],
+      run = (x0, y0, x1, y1, t) => arms.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+    for (let i = 0; i <= N; i++) stem.push(sx, -up + ((h + up + down) * i) / N);
+    // the second rope comes in from the upper right and crosses in front of the line, goes round behind it, and leaves to the lower right
+    for (let i = 0; i <= HALF; i++) run(ex, d * 0.42, sx - d / 2, jy + d * 0.27, i / HALF);
+    for (let i = HALF + 1; i <= N; i++) run(sx, jy + d * 0.12, ex, h - d * 0.42, (i - HALF - 1) / (N - HALF - 1));
     return { d, stem, arms, sx, jy };
   }
   // the rope runs through the corner where the label stands, so the label moves over
@@ -224,33 +227,52 @@ export default class Rope {
   }
   draw(ctx, b) {
     const f = this.form(b.w, b.h, b.y + 40, b.under + 40),
+      { d } = f,
       stem = this.place(f.stem, this.stem, b.h),
       arms = this.place(f.arms, this.arms, b.h),
-      s = fall(b.w, b.h) * 1.15;
-    ctx.lineWidth = f.d;
+      low = arms.slice(2 * HALF + 2),
+      over = arms.slice(0, 2 * HALF + 2),
+      s = fall(b.w, b.h) * 1.15,
+      line = (p, dx, dy) => {
+        ctx.beginPath();
+        for (let i = 0; i < p.length; i += 2) ctx[i ? 'lineTo' : 'moveTo'](p[i] + dx, p[i + 1] + dy);
+        ctx.stroke();
+      };
+    // the front half runs on a little further, so there is rope to take round the corner
+    const [ax, ay, bx, by] = over.slice(-4),
+      m = Math.hypot(bx - ax, by - ay) || 1,
+      ux = (bx - ax) / m,
+      uy = (by - ay) / m,
+      high = [...over, bx + ux * d * 0.5, by + uy * d * 0.5, bx + ux * d, by + uy * d];
+    ctx.lineWidth = d;
     ctx.strokeStyle = INK;
     ctx.lineJoin = 'round';
-    for (const p of [stem, arms]) {
-      ctx.beginPath();
-      for (let i = 0; i < p.length; i += 2) ctx[i ? 'lineTo' : 'moveTo'](p[i] + s, p[i + 1] + s);
-      ctx.stroke();
-    }
-    const low = lay(ctx, arms, f.d, 0.5, 1, 1); // the half that comes out from behind
-    twine(ctx, low, f.d, low.len - f.d * 0.42, low.len - f.d * 0.06);
-    lay(ctx, stem, f.d, 0, 1, -1);
-    // where the front half presses on the line
+    line(stem, s, s);
+    line(low, s, s);
+    line(over, s, s);
+    const l = lay(ctx, low, d, 0, 1, 1);
+    twine(ctx, l, d, l.len - d * 0.42, l.len - d * 0.08);
+    lay(ctx, stem, d, 0, 1, -1);
+    // its shadow on the line
     ctx.save();
     ctx.beginPath();
-    for (let i = 0; i <= N; i++) ctx[i ? 'lineTo' : 'moveTo'](stem[2 * i] - f.d / 2, stem[2 * i + 1]);
-    for (let i = N; i >= 0; i--) ctx.lineTo(stem[2 * i] + f.d / 2, stem[2 * i + 1]);
+    for (let i = 0; i <= N; i++) ctx[i ? 'lineTo' : 'moveTo'](stem[2 * i] - d / 2, stem[2 * i + 1]);
+    for (let i = N; i >= 0; i--) ctx.lineTo(stem[2 * i] + d / 2, stem[2 * i + 1]);
     ctx.clip();
-    ctx.beginPath();
-    for (let i = 0; i <= N * 0.54; i++) ctx[i ? 'lineTo' : 'moveTo'](arms[2 * i] + f.d * 0.08, arms[2 * i + 1] + f.d * 0.2);
-    ctx.lineWidth = f.d;
-    ctx.strokeStyle = 'rgb(11 26 69 / .62)';
-    ctx.stroke();
+    ctx.lineWidth = d;
+    ctx.strokeStyle = 'rgb(11 26 69 / .5)';
+    line(high, d * 0.06, d * 0.24);
     ctx.restore();
-    const high = lay(ctx, arms, f.d, 0, 0.52, -1);
-    twine(ctx, high, f.d, f.d * 0.06, f.d * 0.42);
+    // where it leaves the front it turns away round the line: there it ends in a curve, not in a corner
+    const tall = d / 2 / Math.max(0.35, -ux);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(bx, -b.y - 40, b.W, b.H + 80);
+    ctx.moveTo(bx, by - tall);
+    ctx.ellipse(bx, by, d * 0.27, tall, 0, -Math.PI / 2, Math.PI / 2, true);
+    ctx.clip();
+    const u = lay(ctx, high, d, 0, 1, -1);
+    twine(ctx, u, d, d * 0.08, d * 0.42);
+    ctx.restore();
   }
 }

@@ -32,7 +32,7 @@ export default class Rule {
       my = (pts[0][1] + pts[3][1]) / 2,
       k = smooth(clamp(o)),
       cx = lerp(w / 2, W / 2 - b.x, k),
-      cy = lerp(h / 2, (b.flatY ?? h * 0.42), k);
+      cy = lerp(h / 2, b.flatY ?? h * 0.42, k);
     return { t: lerp(t, Math.min(t, far * 0.34), k), l, a, o, pts: pts.map(([x, y]) => [x - mx + cx, y - my + cy]) };
   }
   down(x, y, b) {

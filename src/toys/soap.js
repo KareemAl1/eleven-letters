@@ -95,7 +95,7 @@ export default class Soap {
         return true;
       }
     }
-    if (this.dip < 1) (this.dip = Math.min(1, this.dip + dt * 1.15)), (this.busy = 4);
+    if (this.dip < 1) ((this.dip = Math.min(1, this.dip + dt * 1.15)), (this.busy = 4));
     this.busy = Math.max(0, this.busy - dt);
     // thirty steps of film a second are enough
     if ((this.skip ^= 1)) {
@@ -170,7 +170,11 @@ export default class Soap {
     }
     ctx.restore();
     ctx.lineJoin = 'round';
-    for (const [c, l, o] of [['#4a4d52', wire * 1.9, 0], ['#d9dde0', wire, 0], ['#ffffff', wire * 0.34, -wire * 0.22]]) {
+    for (const [c, l, o] of [
+      ['#4a4d52', wire * 1.9, 0],
+      ['#d9dde0', wire, 0],
+      ['#ffffff', wire * 0.34, -wire * 0.22],
+    ]) {
       ctx.beginPath();
       trace(ctx, A, o, o);
       ctx.lineWidth = l;

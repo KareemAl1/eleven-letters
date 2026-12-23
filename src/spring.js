@@ -7,7 +7,7 @@ export class Spring {
     this.c = c;
   }
   step(dt) {
-    for (let n = Math.ceil(dt / 0.006), h = dt / n; n--; ) {
+    for (let n = Math.ceil(dt / 0.006), h = dt / n; n--;) {
       this.v += (this.k * (this.to - this.x) - this.c * this.v) * h;
       this.x += this.v * h;
     }

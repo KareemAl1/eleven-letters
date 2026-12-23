@@ -17,7 +17,10 @@ export default class Paper {
     const load = (n) => {
       const im = new Image();
       im.src = `${import.meta.env.BASE_URL}paper/${n}.webp`;
-      im.decode().then(() => ((this[n] = im), io.wake()), () => {});
+      im.decode().then(
+        () => ((this[n] = im), io.wake()),
+        () => {},
+      );
     };
     for (const n of ['ground', 'r', 'sea1', 'sea2', 'wheel', 'arm']) load(n);
   }
@@ -64,7 +67,7 @@ export default class Paper {
     this.push = 1.1;
   }
   step(dt) {
-    if (this.push > 0) (this.push -= dt), (this.spin += dt * 16);
+    if (this.push > 0) ((this.push -= dt), (this.spin += dt * 16));
     if (!this.held) this.turn += this.spin * dt;
     this.spin *= Math.exp(-dt * (this.held ? 3 : 1.1));
     const drive = clamp(Math.abs(this.spin) / 9);
@@ -75,17 +78,17 @@ export default class Paper {
     this.rock.step(dt);
     for (const d of this.drops) {
       d.v += dt * d.s * 1.5 * (this.force > 0.12 ? 1 : 0);
-      if (d.v > 1) (d.v -= 1), (d.u = (d.u + 0.37) % 1);
+      if (d.v > 1) ((d.v -= 1), (d.u = (d.u + 0.37) % 1));
     }
     this.io.sound('storm', this.force);
     const n = Math.round(this.force * 12);
-    if (n !== this.said) this.io.read(n ? `Wind force ${n}` : ''), (this.said = n);
+    if (n !== this.said) (this.io.read(n ? `Wind force ${n}` : ''), (this.said = n));
     return Math.abs(this.spin) > 0.03 || this.force > 0 || Math.abs(this.rock.v) > 0.01 || !!this.held || this.push > 0;
   }
   waves(ctx, im, x0, W, top, H, off, tilt) {
     if (!im) return;
     const w = H * (im.width / im.height);
-    for (let x = x0 - ((((off % 1) + 1) % 1) * w); x < x0 + W; x += w) {
+    for (let x = x0 - (((off % 1) + 1) % 1) * w; x < x0 + W; x += w) {
       ctx.save();
       ctx.translate(x + w / 2, top);
       ctx.rotate(tilt);
@@ -119,7 +122,7 @@ export default class Paper {
       };
       if (!this.dark) {
         const c = (this.dark = document.createElement('canvas'));
-        (c.width = 540), (c.height = 690);
+        ((c.width = 540), (c.height = 690));
         const q = c.getContext('2d');
         q.drawImage(this.r, 0, 0, 540, 690);
         q.globalCompositeOperation = 'source-in';

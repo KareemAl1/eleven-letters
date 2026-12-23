@@ -2,7 +2,19 @@
 import { weight } from '../letters.js';
 import { Spring, clamp } from '../spring.js';
 
-const AT = [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [1, 2], [2, 2], [0, 3], [0, 4], [1, 4], [2, 4]],
+const AT = [
+    [0, 0],
+    [1, 0],
+    [2, 0],
+    [0, 1],
+    [0, 2],
+    [1, 2],
+    [2, 2],
+    [0, 3],
+    [0, 4],
+    [1, 4],
+    [2, 4],
+  ],
   BACK = ['#ffc531', '#17b3c9', '#1c9c68', '#ff7a45', '#2b50d8', '#ffc531', '#1c9c68', '#17b3c9', '#ff7a45', '#ffc531', '#2b50d8'],
   WORD = 'KAREEMALWAN';
 export default class Tiles {

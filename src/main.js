@@ -36,7 +36,13 @@ const cells = [...document.querySelectorAll('.panel')].map((el, i) => {
   c.film = $('video', el);
   c.toy = new TOYS[i]({
     sound: (...a) => c.quiet || noise.sound(...a),
-    read: (t) => c.quiet || (c.hint.textContent = t || c.toy.hint),
+    // the line under the name says what just happened, then goes back to what you can do
+    read: (t) => {
+      if (c.quiet) return;
+      c.hint.textContent = t || c.toy.hint;
+      clearTimeout(c.back);
+      if (t) c.back = setTimeout(() => (c.hint.textContent = c.toy.hint), 3500);
+    },
     wake: () => ((c.dirty = true), wake()),
   });
   if (i === 10) c.toy.text = MAIL;
@@ -53,6 +59,8 @@ let W = 0,
   xs = [],
   ys = [],
   over = -1,
+  jobs = 0.6,
+  spare = 0, // how much height the introduction can do without
   open = 0; // the stop we are at: 0 the whole name, 1 to 11 a letter
 
 // ---- which panel gets how much room
@@ -63,7 +71,8 @@ const stop = (k) => {
   // the share of every column and row at stop k
   const c = Array(cols).fill(k ? 0 : 1 / cols),
     r = Array(rows).fill(k ? 0 : 1 / rows);
-  if (k) (c[(k - 1) % cols] = 1), (r[Math.floor((k - 1) / cols)] = 1);
+  if (!k && tall) r.forEach((_, i) => (r[i] = i === rows - 1 ? 0.295 : 0.235)); // the introduction needs the room
+  if (k) ((c[(k - 1) % cols] = 1), (r[Math.floor((k - 1) / cols)] = 1));
   return [c, r];
 };
 const place = () => clamp(scrollY / seg, 0, LAST);
@@ -80,14 +89,21 @@ function aim() {
   // the panel under the pointer takes some room from the others
   if (k < 0.1 && over >= 0 && !calm()) {
     const gc = 0.075 * (6 / cols),
-      gr = 0.09 * (2 / rows),
+      gr = over < LAST + 1 - cols ? Math.min(0.09 * (2 / rows), spare) : 0.09 * (2 / rows),
       oc = over % cols,
       or = Math.floor(over / cols);
-    for (let i = 0; i < cols; i++) C[i].to += i === oc ? gc : -gc / (cols - 1);
+    // but not from the column with the introduction in it
+    for (let i = 0; i < cols; i++) C[i].to += i === oc ? gc : oc < cols - 1 && i === cols - 1 ? 0 : -gc / (cols - (oc < cols - 1 ? 2 : 1));
     for (let i = 0; i < rows; i++) R[i].to += i === or ? gr : -gr / (rows - 1);
   }
   const now = Math.round(k);
   if (now !== open) arrive(now);
+}
+function lean(i) {
+  if (i === over) return;
+  over = i;
+  cells.forEach((c) => c.el.classList.toggle('over', c.i === i));
+  wake();
 }
 const pace = (k) => [...C, ...R].forEach((s) => ((s.k = k * k), (s.c = 2 * k)));
 let jumping = false;
@@ -96,17 +112,20 @@ let jumping = false;
 let dpr = 1,
   scale = 1,
   sharp = 1,
-  soft = false,
-  budget = 9e6; // dots a frame may have while something moves
-try {
-  const g = document.createElement('canvas').getContext('webgl2'),
-    x = g?.getExtension('WEBGL_debug_renderer_info');
-  soft = !g || /swiftshader|basic render|llvmpipe|software/i.test(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER));
-  g?.getExtension('WEBGL_lose_context')?.loseContext();
-} catch {
-  soft = true;
+  soft = true,
+  budget = 2.7e6; // dots a frame may have while something moves: this many a processor can draw on its own
+// is there a graphics card? Asking takes a moment, so it waits until the wall has opened
+function ask() {
+  try {
+    const g = document.createElement('canvas').getContext('webgl2'),
+      x = g?.getExtension('WEBGL_debug_renderer_info');
+    soft = !g || /swiftshader|basic render|llvmpipe|software/i.test(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER));
+    g?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    soft = true;
+  }
+  if (!soft) budget = 9e6;
 }
-if (soft) budget = 2.7e6; // a processor drawing on its own: known to keep up with this many
 function measure() {
   const w = stage.clientWidth,
     h = stage.clientHeight;
@@ -133,9 +152,18 @@ function measure() {
   s.setProperty('--sy', top + 'px');
   s.setProperty('--sw', W - side + 'px');
   s.setProperty('--sh', H - top + 'px');
+  jobs = clamp(500 / H, 0.6, 0.76); // on a phone the job needs more room than a film does
+  for (const [k, v] of [
+    ['--sy', H * (1 - jobs)],
+    ['--sh', H * jobs],
+  ])
+    tall ? cells[9].el.style.setProperty(k, Math.round(v) + 'px') : cells[9].el.style.removeProperty(k);
   s.setProperty('--mw', Math.ceil(W / cols) + 'px');
-  s.setProperty('--mh', Math.ceil(H / rows) + 'px');
   if (at) scrollTo(0, at * seg);
+  const me = $('.me');
+  me.style.height = 'auto';
+  spare = clamp(stop(0)[1][rows - 1] - me.offsetHeight / H, 0, 0.09);
+  me.style.height = '';
   dots(sharp);
   aim();
   for (const t of [...C, ...R]) t.set(t.to);
@@ -185,7 +213,7 @@ function box(c) {
   const { w, h, f } = c,
     small = W < 700,
     rw = tall ? w : w - f * W * 0.56 * (w / W), // room left beside the story
-    rh = tall ? h - f * H * 0.6 * (h / H) : h,
+    rh = tall ? h - f * H * (c.i === 9 ? jobs : 0.6) * (h / H) : h,
     mx = lerp(clamp(w * 0.1, 8, 60), clamp(W * 0.045, 24, 130), f),
     mt = lerp(clamp(h * 0.09, 12, 80), clamp(rh * 0.1, 20, 130), f),
     mb = lerp(small ? 38 : clamp(h * 0.09, 12, 50) + 50, small ? 40 : clamp(rh * 0.11, 74, 140), f),
@@ -248,29 +276,31 @@ function tick(t) {
     else moving = s.step(dt) || moving;
   }
   if (moving) layout();
-  else if (jumping) (jumping = false), pace(16);
+  else if (jumping) ((jumping = false), pace(16));
   let play = false;
   for (const c of cells) {
     if (!c.toy || !c.on || !c.live) continue;
     c.live = c.toy.step(dt);
     c.dirty = true;
+    const g = c.toy.tint?.(c.ground);
+    if (g && g !== c.tint) for (const e of [c.el, chips[c.i]]) e.style.setProperty('--bg', (c.tint = g));
     play = c.live || play;
   }
   // full sharpness while the computer keeps up. If it can't, fewer dots while things move, and all of them again once they stand still
   const big = moving || play;
   if (big) {
     rested = 0;
-    if (before0 && t > 1800) (late += Math.min(50, gap * 1000)), count++;
+    if (before0 && t > 1800) ((late += Math.min(50, gap * 1000)), count++);
     if (count === 10) {
       strikes = late > 205 ? strikes + 1 : 0;
-      if (strikes > 1 && budget > 1.1e6) (budget = Math.max(1.1e6, scale * scale * W * H * 0.62)), (strikes = 0);
+      if (strikes > 1 && budget > 1.1e6) ((budget = Math.max(1.1e6, scale * scale * W * H * 0.62)), (strikes = 0));
       late = count = 0;
     }
     const q = Math.min(sharp, Math.sqrt(budget / (W * H)));
     if (q < scale * 0.97) dots(q);
   } else {
     late = count = 0;
-    if (scale !== sharp) (rested += gap), rested > (soft ? 0.45 : 0.2) ? dots(sharp) : (play = true);
+    if (scale !== sharp) ((rested += gap), rested > (soft ? 0.45 : 0.2) ? dots(sharp) : (play = true));
   }
   draw();
   if (moving || play || scale !== sharp || cells.some((c) => c.dirty && c.on)) requestAnimationFrame(tick);
@@ -282,6 +312,7 @@ const stir = (c) => {
 };
 
 // ---- arriving at a stop
+const still = (c) => c.film && (c.film.poster ||= c.film.dataset.still);
 const chips = [...document.querySelectorAll('.bar nav a')];
 let first = true;
 function arrive(k) {
@@ -291,6 +322,7 @@ function arrive(k) {
     c.el.classList.toggle('open', here);
     if (c.story) c.story.inert = !here;
     if (!c.film) return;
+    if (here) still(c);
     if (here && !calm()) {
       if (!c.film.src) {
         c.film.src = c.film.dataset.src;
@@ -301,7 +333,7 @@ function arrive(k) {
     } else c.film.pause();
   });
   chips.forEach((a, i) => (i === k - 1 ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  over = -1;
+  lean(-1);
   clearTimeout(arrive.t);
   arrive.t = setTimeout(() => {
     const id = k ? '#' + cells[k - 1].p.id : location.pathname + location.search;
@@ -347,7 +379,7 @@ function idle(ms = 2600) {
 
 // ---- scrolling settles on the nearest stop
 let glide = 0,
-  still,
+  waiting,
   from = 0;
 const stopGlide = () => (cancelAnimationFrame(glide), (glide = 0));
 function settle() {
@@ -370,18 +402,22 @@ function settle() {
 }
 let touching = false,
   lastY = scrollY;
-addEventListener('scroll', () => {
-  const d = scrollY - lastY;
-  lastY = scrollY;
-  const s = cells[2];
-  if (s.on && !calm() && Math.abs(d) < 600) (s.toy.wind(clamp(d * 0.012, -1.2, 1.2)), (s.live = true));
-  clearTimeout(still);
-  still = setTimeout(settle, 170);
-  wake();
-}, { passive: true });
+addEventListener(
+  'scroll',
+  () => {
+    const d = scrollY - lastY;
+    lastY = scrollY;
+    const s = cells[2];
+    if (s.on && !calm() && Math.abs(d) < 600) (s.toy.wind(clamp(d * 0.012, -1.2, 1.2)), (s.live = true));
+    clearTimeout(waiting);
+    waiting = setTimeout(settle, 170);
+    wake();
+  },
+  { passive: true },
+);
 for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, stopGlide, { passive: true });
 addEventListener('touchstart', () => (touching = true), { passive: true });
-for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => ((touching = false), clearTimeout(still), (still = setTimeout(settle, 170))), { passive: true });
+for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => ((touching = false), clearTimeout(waiting), (waiting = setTimeout(settle, 170))), { passive: true });
 
 // ---- hands
 let hand = null,
@@ -418,8 +454,8 @@ stage.addEventListener('pointermove', (e) => {
   }
   if (e.pointerType !== 'mouse') return;
   const on = c && !e.target.closest('.story') ? c : null;
-  if (ghost && ghost.c !== on) ghost.c?.toy?.leave?.(), ghost.c?.toy && stir(ghost.c);
-  if (!open && on && over !== on.i) (over = on.i), wake();
+  if (ghost && ghost.c !== on) (ghost.c?.toy?.leave?.(), ghost.c?.toy && stir(ghost.c));
+  if (!open && on && over !== on.i) lean(on.i);
   if (on?.toy) {
     if (ghost?.c === on && t - ghost.t < 120) {
       const k = 1000 / Math.max(4, t - ghost.t);
@@ -440,13 +476,13 @@ function release(e, cancel) {
   stir(c);
   const tap = !cancel && far < 7 && performance.now() - t < 260;
   if (tap && !open) go(c.i + 1);
-  else if (tap) c.toy.tap?.(...near(c, x, y)), stir(c);
+  else if (tap) (c.toy.tap?.(...near(c, x, y)), stir(c));
   idle(3400);
 }
 stage.addEventListener('pointerup', (e) => release(e));
 stage.addEventListener('pointercancel', (e) => release(e, true));
 stage.addEventListener('pointerleave', () => {
-  if (over >= 0) (over = -1), wake();
+  if (over >= 0) lean(-1);
   ghost?.c?.toy?.leave?.();
   if (ghost?.c?.toy) stir(ghost.c);
   ghost = null;
@@ -477,7 +513,7 @@ addEventListener('keydown', (e) => {
 stage.addEventListener('focusin', (e) => {
   const c = cells.find((q) => q.el.contains(e.target));
   if (!c?.p) return;
-  if (e.target.closest('.tag') && !open) (over = c.i), wake();
+  if (e.target.closest('.tag') && !open) lean(c.i);
 });
 const press = (el, v) => el.setAttribute('aria-pressed', v);
 const sb = $('#sound'),
@@ -532,4 +568,23 @@ if (startAt) {
 document.fonts.load('800 40px Archivo', 'K1').then(() => (all(), wake()));
 arrive(open);
 wake();
-if (import.meta.env.DEV || location.search.includes('test')) window.wallTest = { cells, go, get open() { return open; }, get ticking() { return ticking; }, soft, get scale() { return scale; }, C, R };
+setTimeout(() => (ask(), cells.forEach(still)), 1700);
+if (import.meta.env.DEV || location.search.includes('test'))
+  window.wallTest = {
+    cells,
+    go,
+    get open() {
+      return open;
+    },
+    get ticking() {
+      return ticking;
+    },
+    get soft() {
+      return soft;
+    },
+    get scale() {
+      return scale;
+    },
+    C,
+    R,
+  };

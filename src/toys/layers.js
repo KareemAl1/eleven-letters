@@ -21,7 +21,17 @@ export default class Layers {
   buttons(w, h) {
     const { stem, bar } = weight(w, h),
       r = Math.min(stem * 0.2, bar * 0.3);
-    return { r, pad: [stem / 2, h * 0.36, stem * 0.32], dots: [[stem * 0.5, h * 0.62], [stem * 0.5, h * 0.74], [w - bar * 0.6, h - bar / 2], [w - bar * 1.45, h - bar / 2]], screen: [stem * 0.98, (h - bar) / 2 + bar * 0.16, w * 0.92 - stem * 0.98 - bar * 0.2, bar * 0.68] };
+    return {
+      r,
+      pad: [stem / 2, h * 0.36, stem * 0.32],
+      dots: [
+        [stem * 0.5, h * 0.62],
+        [stem * 0.5, h * 0.74],
+        [w - bar * 0.6, h - bar / 2],
+        [w - bar * 1.45, h - bar / 2],
+      ],
+      screen: [stem * 0.98, (h - bar) / 2 + bar * 0.16, w * 0.92 - stem * 0.98 - bar * 0.2, bar * 0.68],
+    };
   }
   down(x, y, b) {
     this.held = { x, y, from: this.open.x };
@@ -54,7 +64,7 @@ export default class Layers {
   }
   leave() {}
   step(dt) {
-    if (this.back && (this.back -= dt) <= 0) this.up(), (this.back = 0);
+    if (this.back && (this.back -= dt) <= 0) (this.up(), (this.back = 0));
     let on = this.open.step(dt) || !!this.back;
     if (this.shut && this.open.x < 0.17) {
       this.shut = 0;
@@ -66,7 +76,7 @@ export default class Layers {
   // the layers slide along one line: back ones up and to the left, front ones down and to the right
   shift(i, b) {
     const o = Math.max(0, this.open.x) * (i - 2);
-    return [o * Math.min(b.w * 0.17, b.right * 0.42), o * b.h * 0.055];
+    return [o * Math.min(b.w * 0.15, b.right * 0.36), o * b.h * 0.055];
   }
   draw(ctx, b) {
     const { w, h } = b,
@@ -102,7 +112,12 @@ export default class Layers {
   }
   l0(ctx, { w, h, stem, bar, side }) {
     ctx.fillStyle = side;
-    for (const [x, y] of [[0.16, 0.05], [0.84, 0.05], [0.16, 0.95], [0.84, 0.95]]) {
+    for (const [x, y] of [
+      [0.16, 0.05],
+      [0.84, 0.05],
+      [0.16, 0.95],
+      [0.84, 0.95],
+    ]) {
       ctx.beginPath();
       ctx.arc(x < 0.5 ? stem * 0.3 : w - bar * 0.35, y < 0.5 ? bar * 0.4 : h - bar * 0.4, bar * 0.1, 0, 7);
       ctx.fill();

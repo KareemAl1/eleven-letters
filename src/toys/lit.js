@@ -1,13 +1,14 @@
 // L. Lumen: hold it for 850 ms and it stays on. Let go early and the light runs back.
-import { shapes, weight, fall, fill } from '../letters.js';
+import { weight, fall } from '../letters.js';
 import { Spring, clamp, mix } from '../spring.js';
 
 const HOLD = 0.85,
+  // the light, the room it makes, the first and second step of its glow, the tube's core
   LIGHT = [
-    ['#ffbf2e', '#ffe08a', '#e39a00'], // gold
-    ['#ff6f7d', '#ffc4c9', '#d8455a'], // read
-    ['#3fa9f5', '#c4e4fd', '#1c7fcb'], // drink water
-    ['#45c486', '#c5efd8', '#1f9560'], // walk
+    ['#ffb300', '#ffd45e', '#ffe08a', '#ffeab0', '#fff8df'],
+    ['#ff5a6b', '#ffb3b9', '#ffc7cb', '#ffdadd', '#fff1f2'],
+    ['#2f9df0', '#a5d6fb', '#bde1fc', '#d5ecfd', '#f0f9ff'],
+    ['#2fb877', '#a3e3c1', '#bbebd1', '#d3f2e1', '#effbf4'],
   ];
 export default class Lit {
   hint = 'Hold it to light it';
@@ -46,7 +47,7 @@ export default class Lit {
     }
   }
   step(dt) {
-    if (this.auto && (this.auto -= dt) <= 0) (this.auto = 0), this.up();
+    if (this.auto && (this.auto -= dt) <= 0) ((this.auto = 0), this.up());
     if (this.held && !this.done) {
       this.fill = Math.min(1, this.fill + dt / HOLD);
       if (this.fill >= 1) {
@@ -64,78 +65,95 @@ export default class Lit {
       b = this.pop.step(dt);
     return a || b || this.ring < 1 || (this.held && !this.done) || (!this.done && this.fill > 0) || !!this.auto;
   }
+  // the colour of the whole panel, for the words beside the letter
+  tint(ground) {
+    return mix(ground, LIGHT[this.colour][1], clamp(this.room.x));
+  }
+  // a glass tube in the shape of an L, hung from its cable
   draw(ctx, b) {
     const { w, h } = b,
-      [on, room, deep] = LIGHT[this.colour],
-      L = shapes.L(w, h),
+      [on, room, near, nearest, core] = LIGHT[this.colour],
       { stem, bar } = weight(w, h),
+      T = (stem + bar) / 2,
       s = fall(w, h),
       W = b.x + w + b.right,
       H = b.y + h + b.under,
-      r = clamp(this.room.x);
+      r = clamp(this.room.x),
+      R = T * 0.66,
+      down = h - T / 2 - R,
+      along = w - T / 2 - R,
+      len = down + (Math.PI / 2) * R + along,
+      cap = Math.min(T * 0.3, w * 0.12);
+    const path = (dx = 0, dy = 0) => {
+        ctx.beginPath();
+        ctx.moveTo(T / 2 + dx, dy);
+        ctx.arcTo(T / 2 + dx, h - T / 2 + dy, w + dx, h - T / 2 + dy, R);
+        ctx.lineTo(w + dx, h - T / 2 + dy);
+      },
+      line = (width, colour, upto = 1) => {
+        if (upto <= 0) return;
+        ctx.lineWidth = width;
+        ctx.strokeStyle = colour;
+        ctx.setLineDash(upto < 1 ? [upto * len, 2 * len] : []);
+        ctx.stroke();
+      };
     if (r > 0) {
-      ctx.fillStyle = mix(b.ground, room, r);
+      ctx.fillStyle = this.tint(b.ground);
       ctx.fillRect(-b.x, -b.y, W, H);
     }
     // one ring runs out through the panel when it catches
     if (this.ring < 1) {
       const e = 1 - (1 - this.ring) ** 3;
       ctx.beginPath();
-      ctx.arc(stem / 2, h - bar / 2, e * Math.hypot(W, H), 0, 7);
+      ctx.arc(T / 2, h - T / 2, e * Math.hypot(W, H), 0, 7);
       ctx.lineWidth = Math.max(0.5, (1 - e) * w * 0.3);
-      ctx.strokeStyle = on;
+      ctx.strokeStyle = near;
       ctx.stroke();
-    }
-    ctx.save();
-    const k = 1 + this.pop.x * 0.06;
-    ctx.translate(stem / 2, h - bar / 2);
-    ctx.scale(k, k);
-    ctx.translate(-stem / 2, -h + bar / 2);
-    fill(ctx, L, mix(b.shade, deep, r), s, s);
-    // a case with a white face behind which the light runs
-    fill(ctx, L, mix('#ffffff', on, r * 0.0));
-    const inset = Math.min(stem, bar) * 0.17;
-    ctx.beginPath();
-    ctx.moveTo(stem / 2, inset + (stem - 2 * inset) / 2);
-    ctx.lineTo(stem / 2, h - bar / 2);
-    ctx.lineTo(w - inset - (bar - 2 * inset) / 2, h - bar / 2);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    // both arms of the tube need their own width, so it is drawn as two lines
-    const down = h - bar / 2 - (inset + (stem - 2 * inset) / 2),
-      along = w - inset - (bar - 2 * inset) / 2 - stem / 2,
-      len = down + along,
-      tube = (upto, colour) => {
-        const a = Math.min(down, upto * len),
-          c = Math.max(0, upto * len - down);
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = stem - 2 * inset;
-        ctx.beginPath();
-        ctx.moveTo(stem / 2, inset + (stem - 2 * inset) / 2);
-        ctx.lineTo(stem / 2, inset + (stem - 2 * inset) / 2 + a - (stem - bar) / 2 * clamp(a / down));
-        ctx.stroke();
-        if (c > 0) {
-          ctx.lineWidth = bar - 2 * inset;
-          ctx.beginPath();
-          ctx.moveTo(stem / 2, h - bar / 2);
-          ctx.lineTo(stem / 2 + c, h - bar / 2);
-          ctx.stroke();
-        }
-      };
-    tube(1, '#dfe6ea');
-    if (this.fill > 0) tube(this.fill, on);
-    if (r > 0.02) {
-      ctx.globalAlpha = r;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = Math.max(1.5, stem * 0.05);
-      ctx.beginPath();
-      ctx.moveTo(stem * 0.36, h * 0.1);
-      ctx.lineTo(stem * 0.36, h * 0.62);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
     }
     ctx.lineCap = 'butt';
-    ctx.lineJoin = 'miter';
-    ctx.restore();
+    // unlit it throws a shadow, lit it throws light: two flat steps of it
+    if (r < 1) {
+      ctx.globalAlpha = 1 - r;
+      path(s, s);
+      line(T, b.shade);
+      ctx.globalAlpha = 1;
+    }
+    path();
+    const glow = this.fill * (1 + this.pop.x * 0.25);
+    if (this.fill > 0) {
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.35 + 0.65 * r;
+      line(T * (1 + 1.5 * glow), near, this.fill);
+      line(T * (1 + 0.7 * glow), nearest, this.fill);
+      ctx.globalAlpha = 1;
+      ctx.lineCap = 'butt';
+    }
+    ctx.fillStyle = '#10202b';
+    ctx.fillRect(T / 2 - T * 0.06, -b.y - 2, T * 0.12, b.y + 4);
+    // the glass: its rim, then what is inside
+    line(T, mix('#f4fafc', on, r));
+    line(T * 0.86, mix('#8fb2c5', on, r * 0.999));
+    line(T * 0.72, '#a9c8d8');
+    if (this.fill > 0) {
+      line(T * 0.86, on, this.fill);
+      line(T * (0.4 + this.pop.x * 0.1), core, this.fill);
+    }
+    ctx.setLineDash([]);
+    // one streak of daylight on the glass
+    ctx.fillStyle = '#fff';
+    ctx.globalAlpha = 1 - 0.35 * r;
+    ctx.fillRect(T * 0.17, h * 0.17, T * 0.085, h * 0.4);
+    ctx.fillRect(T * 0.17, h * 0.6, T * 0.085, h * 0.05);
+    ctx.globalAlpha = 1;
+    // metal at both ends
+    const metal = (x, y, a, c, side) => {
+      ctx.fillStyle = '#10202b';
+      ctx.fillRect(x, y, a, c);
+      ctx.fillStyle = '#3d5666';
+      if (side) ctx.fillRect(x, y + c * 0.12, a, c * 0.14);
+      else ctx.fillRect(x + a * 0.12, y, a * 0.14, c);
+    };
+    metal(-T * 0.04, 0, T * 1.08, cap, false);
+    metal(w - cap, h - T * 1.04, cap, T * 1.08, true);
   }
 }
