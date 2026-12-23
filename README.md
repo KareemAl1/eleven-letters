@@ -38,7 +38,7 @@ Then open <http://localhost:4351>. `npm start` builds the finished site and serv
 - **Sound and Motion.** Two switches, top right, both on at first and both remembered. With motion off, panels change without moving and no film plays.
 - **No scripts.** All the words, links and stills are plain HTML.
 
-![One letter open: the letter on the left, the project on the right, the rest of the name squeezed to slivers](docs/open.webp)
+![One letter open: the R on the left with its crank turning, the film and the words about Storm by Hand on the right](docs/open.webp)
 
 ## How it works
 

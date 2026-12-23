@@ -180,5 +180,5 @@ export const about = {
   role: 'Frontend engineer in Detroit.',
   brief: 'I ship React Native features to a live iOS app.',
   body: 'I ship React Native features to a live iOS app, and I build websites you can get your hands on.',
-  play: 'My name, spelled with my work. Play with a letter, or click it to see the project.',
+  play: 'My name, spelled with my work. Play with a letter, or open it.',
 };

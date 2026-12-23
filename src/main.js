@@ -160,14 +160,21 @@ function measure() {
     tall ? cells[9].el.style.setProperty(k, Math.round(v) + 'px') : cells[9].el.style.removeProperty(k);
   s.setProperty('--mw', Math.ceil(W / cols) + 'px');
   if (at) scrollTo(0, at * seg);
-  const me = $('.me');
-  me.style.height = 'auto';
-  spare = clamp(stop(0)[1][rows - 1] - me.offsetHeight / H, 0, 0.09);
-  me.style.height = '';
+  fit();
   dots(sharp);
   aim();
   for (const t of [...C, ...R]) t.set(t.to);
   layout();
+}
+// the introduction says less until it fits its panel
+function fit() {
+  const me = $('.me'),
+    room = stop(0)[1][rows - 1];
+  me.className = 'me';
+  me.style.height = 'auto';
+  for (let i = 1; i < 6 && me.offsetHeight > room * H; i++) me.classList.add('t' + i);
+  spare = clamp(room - me.offsetHeight / H, 0, 0.09);
+  me.style.height = '';
 }
 function dots(q) {
   scale = q;
@@ -565,7 +572,7 @@ if (startAt) {
   layout();
   cells.forEach((c, i) => c.toy && [0, 3, 7, 8, 5].includes(i) && setTimeout(() => ((c.quiet = true), c.toy.demo(c.b), stir(c), setTimeout(() => (c.quiet = false), 1600)), 250 + i * 90));
 }
-document.fonts.load('800 40px Archivo', 'K1').then(() => (all(), wake()));
+document.fonts.load('800 40px Archivo', 'K1').then(() => (fit(), all(), wake()));
 arrive(open);
 wake();
 setTimeout(() => (ask(), cells.forEach(still)), 1700);

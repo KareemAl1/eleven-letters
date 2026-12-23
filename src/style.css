@@ -187,18 +187,8 @@ figure img { display: block; width: 100%; }
   .work h2 { font-size: 34px; }
   .jobs { gap: 8px; margin-top: 0; }
   .jobs ul { line-height: 1.24; }
-  .brief { display: none; }
   .work .go .first { padding: 0.55em 1em; }
   .work .go { margin-top: 0.4em; }
-}
-@media (max-height: 780px) and (min-width: 701px), (min-width: 701px) and (max-width: 1100px) and (min-aspect-ratio: 1.05) {
-  .me { font-size: 15px; }
-  .body { display: none; }
-  .brief { display: block; margin-top: 0.5em; line-height: 1.3; }
-  .role, .links { margin-top: 0.45em; }
-}
-@media (max-height: 660px) and (min-width: 701px) {
-  .me .play { display: none; }
 }
 @media (max-height: 620px) and (min-width: 701px) {
   .jobs { gap: 9px; margin-top: 8px; font-size: 15px; }
@@ -211,8 +201,15 @@ figure img { display: block; width: 100%; }
   .words { grid-template-columns: minmax(0, 1fr); padding-top: 10px; padding-bottom: 12px; }
   .go { margin-top: 0.5em; }
   h2 { font-size: 36px; }
-  .hint, .brief { display: none; }
-  .me { font-size: 14.5px; padding-block: 8px; }
-  .role, .links { margin-top: 0.2em; }
+  .hint { display: none; }
 }
+/* the introduction gets shorter until it fits (main.js measures it) */
+.me.t1 .body { display: none; }
+.me.t1 .brief { display: block; margin-top: 0.5em; line-height: 1.3; }
+.me.t2 { font-size: 15px; }
+.me.t2 :is(.role, .links) { margin-top: 0.35em; }
+.me.t3 .play { display: none; }
+.me.t4 .brief { display: none; }
+.me.t5 { padding-block: 7px; }
+.me.t5 :is(.role, .links) { margin-top: 0; }
 [data-motion='calm'] * { transition-duration: 0s !important; }
