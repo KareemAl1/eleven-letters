@@ -4,7 +4,7 @@ My portfolio. KAREEM ALWAN has eleven letters, and I have nine projects, one job
 
 ![The whole name on one wall, twelve flat panels](docs/wall.webp)
 
-**Live at [kareem-alwan.vercel.app](https://kareem-alwan.vercel.app)**
+**Live at [kareemalwan.vercel.app](https://kareemalwan.vercel.app)**
 
 | Letter | Opens | What it does |
 | --- | --- | --- |
