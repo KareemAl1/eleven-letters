@@ -16,7 +16,7 @@ export function set(v) {
   } catch {}
   if (ac) out.gain.setTargetAtTime(v ? LEVEL : 0, ac.currentTime, 0.05);
 }
-const LEVEL = 0.5;
+const LEVEL = 0.75;
 export function start() {
   if (ac) return ac.state === 'suspended' && ac.resume();
   const C = window.AudioContext || window.webkitAudioContext;
@@ -151,7 +151,7 @@ const NOTES = [130.81, 164.81, 196, 220, 261.63, 329.63, 392, 440, 523.25],
       [392, 494, 587, 784].forEach((f, k) => tone({ f: f * [1, 1.122, 0.891, 1.26][i], d: 0.7, v: 0.07, at: k * 0.05 }));
     },
     pluck(i, v) {
-      string(NOTES[i], 0.28 * v);
+      if (every('p' + i, 70)) string(NOTES[i], 0.09 * v); // nine of them ring at once
     },
     bite() {
       for (let i = 0; i < 6; i++) puff({ f: 1300 + Math.random() * 2600, d: 0.02 + Math.random() * 0.03, v: 0.24, q: 1.4, at: i * 0.013 + Math.random() * 0.01 });
