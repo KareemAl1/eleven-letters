@@ -1,7 +1,7 @@
 """The paper of the R: Storm by Hand's own paint sheets, torn with its own tool. Run with that project's Python:
-C:/dev/storm-by-hand/tools/.venv/Scripts/python tools/paper.py"""
+../storm-by-hand/tools/.venv/Scripts/python tools/paper.py"""
 import sys, json, pathlib, numpy as np
-STORM = pathlib.Path("C:/dev/storm-by-hand"); sys.path.insert(0, str(STORM / "tools"))
+STORM = pathlib.Path(__file__).resolve().parents[2] / "storm-by-hand"; sys.path.insert(0, str(STORM / "tools"))
 from card import *
 HERE = pathlib.Path(__file__).resolve().parents[1]; OUT = HERE / "public/paper"
 def put(name, rgba, size=None, q=82):

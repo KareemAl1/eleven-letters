@@ -12,29 +12,32 @@ class Line {
     this.free = free;
     for (const k of ['x', 'y', 'vx', 'vy']) this[k] = new Float32Array(N + 1);
   }
-  step(dt, hold, tie) {
+  // one short step. Both ropes take it together, or the tie between them would be felt a whole picture late and shake them apart on a slow computer
+  step(h, hold) {
+    const { x, y, vx, vy } = this;
+    for (let i = this.free ? 0 : 1; i <= (this.free ? N : N - 1); i++) {
+      const a = Math.max(0, i - 1),
+        b = Math.min(N, i + 1);
+      vx[i] += (2600 * (x[a] + x[b] - 2 * x[i]) - 34 * x[i] - 3.4 * vx[i]) * h;
+      vy[i] += (2600 * (y[a] + y[b] - 2 * y[i]) - 34 * y[i] - 3.4 * vy[i]) * h;
+    }
+    if (hold)
+      for (let i = 0; i <= N; i++) {
+        const w = Math.exp(-((i - hold.i) ** 2) / 3);
+        vx[i] += w * (900 * (hold.x - x[i]) - 40 * vx[i]) * h;
+        vy[i] += w * (900 * (hold.y - y[i]) - 40 * vy[i]) * h;
+      }
+  }
+  go(h) {
+    const { x, y, vx, vy } = this;
+    for (let i = 0; i <= N; i++) {
+      x[i] += vx[i] * h;
+      y[i] += vy[i] * h;
+    }
+  }
+  energy() {
     const { x, y, vx, vy } = this;
     let e = 0;
-    for (let s = 0; s < 6; s++) {
-      const h = dt / 6;
-      for (let i = this.free ? 0 : 1; i <= (this.free ? N : N - 1); i++) {
-        const a = Math.max(0, i - 1),
-          b = Math.min(N, i + 1);
-        vx[i] += (2600 * (x[a] + x[b] - 2 * x[i]) - 34 * x[i] - 3.4 * vx[i]) * h;
-        vy[i] += (2600 * (y[a] + y[b] - 2 * y[i]) - 34 * y[i] - 3.4 * vy[i]) * h;
-      }
-      tie?.(h);
-      if (hold)
-        for (let i = 0; i <= N; i++) {
-          const w = Math.exp(-((i - hold.i) ** 2) / 3);
-          vx[i] += w * (900 * (hold.x - x[i]) - 40 * vx[i]) * h;
-          vy[i] += w * (900 * (hold.y - y[i]) - 40 * vy[i]) * h;
-        }
-      for (let i = 0; i <= N; i++) {
-        x[i] += vx[i] * h;
-        y[i] += vy[i] * h;
-      }
-    }
     for (let i = 0; i <= N; i++) e += vx[i] ** 2 + vy[i] ** 2 + 4 * (x[i] ** 2 + y[i] ** 2);
     return e;
   }
@@ -207,18 +210,22 @@ export default class Rope {
   step(dt) {
     const { stem, arms, hold } = this,
       m = N / 2,
-      e =
-        stem.step(dt, hold?.n === 'stem' && hold) +
-        arms.step(dt, hold?.n === 'arms' && hold, (h) => {
-          // the turn stays on the line
-          for (let i = m - 3; i <= m + 3; i++) {
-            const fx = 1500 * (stem.x[m] - arms.x[i]),
-              fy = 700 * (stem.y[m] - arms.y[i]);
-            arms.vx[i] += fx * h;
-            arms.vy[i] += fy * h;
-            stem.vx[m] -= fx * h * 0.35;
-          }
-        });
+      n = Math.ceil(dt / 0.003),
+      h = dt / n;
+    for (let s = 0; s < n; s++) {
+      stem.step(h, hold?.n === 'stem' && hold);
+      arms.step(h, hold?.n === 'arms' && hold);
+      // the turn stays on the line
+      for (let i = m - 3; i <= m + 3; i++) {
+        const fx = 1500 * (stem.x[m] - arms.x[i]);
+        arms.vx[i] += fx * h;
+        arms.vy[i] += 700 * (stem.y[m] - arms.y[i]) * h;
+        stem.vx[m] -= fx * h * 0.35;
+      }
+      stem.go(h);
+      arms.go(h);
+    }
+    const e = stem.energy() + arms.energy();
     if (e < 2e-5 && !hold) {
       for (const l of [stem, arms]) for (const k of ['x', 'y', 'vx', 'vy']) l[k].fill(0);
       return false;

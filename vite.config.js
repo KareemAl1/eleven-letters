@@ -7,7 +7,7 @@ const { homepage } = pack,
   site = (homepage || (own ? `https://${own}` : '')).replace(/\/*$/, '/');
 const out = (href, text, cls = '') => `<a${cls && ` class="${cls}"`} href="${href}" target="_blank" rel="noopener">${text}</a>`;
 // where each film starts: the moment its still was taken from
-const FROM = { taut: 3, storm: 7, trivialab: 0.3, handheld: 4.4, pace: 0.4, alibi: 14.2, lumen: 2.3, sona: 1.9 };
+const FROM = { taut: 3, storm: 7, trivialab: 0.3, shy: 0.3, handheld: 4.4, pace: 0.4, alibi: 14.2, lumen: 2.3, sona: 1.9 };
 const jobs = (p) =>
   `<ul class="jobs">${p.jobs.map(([who, what, when, points]) => `<li><h3>${who}</h3><p class="what">${what}<span>${when}</span></p>${points.length ? `<ul>${points.map((q) => `<li>${q}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`;
 const story = (p) => `

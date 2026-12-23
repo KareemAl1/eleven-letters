@@ -4,7 +4,7 @@ My portfolio. KAREEM ALWAN has eleven letters, and I have nine projects, one job
 
 ![The whole name on one wall, twelve flat panels](docs/wall.webp)
 
-**Live at [%LIVE%](https://%LIVE%)**
+**Live at [kareem-alwan.vercel.app](https://kareem-alwan.vercel.app)**
 
 | Letter | Opens | What it does |
 | --- | --- | --- |
@@ -63,5 +63,6 @@ With `npm run dev` running and Chrome installed:
 | `node tools/ways.mjs` | keyboard, wheel, switches, links, no scripts, and that nothing sticks out from 320 pixels wide to 2560 |
 | `node tools/play.mjs shots` | uses every letter and takes a picture of it |
 | `node tools/speed.mjs 2560x1300@1.5 nocard` | pictures a second, with or without the graphics card |
+| `node tools/steady.mjs` | that nothing shakes itself apart on a slow computer |
 
 The films were recorded from the projects themselves. What came from where is in [`SOURCES.csv`](SOURCES.csv).

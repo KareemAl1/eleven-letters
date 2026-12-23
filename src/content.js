@@ -25,7 +25,7 @@ export const panels = [
     text: '#f3f3f0',
     button: ['#f3f3f0', '#08080a'],
     line: 'A soap film stretched across huge wire letters. Stir it, pull it, pop it, dip it again.',
-    more: 'The colours are worked out from how light bounces inside a film a few hundred nanometres thick, and it drains, thins and bursts the way a real one does.',
+    more: 'Nothing is painted: every colour is worked out from how thick the film is at that spot. Pull its two rings apart slowly and it lets go at 0.67 of a ring’s width. Theory says 0.66.',
     made: 'WebGL2 and a film simulation written for the page',
     live: 'https://shy-film.vercel.app',
     code: 'https://github.com/KareemAl1/shy',

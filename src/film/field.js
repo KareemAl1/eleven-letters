@@ -266,7 +266,7 @@ export class Field {
   drain(dt) {
     const { w, h, H, cells, wire, set } = this,
       k = 1 - Math.exp(-dt / set.hold),
-      n = this.turn = ((this.turn || 0) + 1) % 4;
+      n = (this.turn = ((this.turn || 0) + 1) % 4);
     if (set.hold < 1e3)
       // a quarter of the cells at a time
       for (let c = n; c < cells.length; c += 4) {

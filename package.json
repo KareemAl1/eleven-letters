@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Kareem Alwan's portfolio. Eleven letters, and every one of them works.",
-  "homepage": "",
+  "homepage": "https://kareem-alwan.vercel.app",
   "type": "module",
   "scripts": {
     "dev": "vite --port 4351 --strictPort",
