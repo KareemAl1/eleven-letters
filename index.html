@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kareem Alwan, frontend engineer</title>
+    <meta name="description" content="Kareem Alwan, frontend engineer in Detroit. A name spelled with eleven working letters, each one made from a project." />
+    <meta name="theme-color" content="#15130f" />
+    <link rel="canonical" href="%SITE%" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kareem Alwan, frontend engineer" />
+    <meta property="og:description" content="My name, spelled with my work. Eleven letters, and every one of them does something." />
+    <meta property="og:url" content="%SITE%" />
+    <meta property="og:image" content="%SITE%share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      try {
+        if (localStorage.getItem('letters-motion') === 'calm') document.documentElement.dataset.motion = 'calm';
+      } catch {}
+      document.documentElement.dataset.live = '';
+    </script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <nav aria-label="The letters"><!--name--></nav>
+      <div class="set">
+        <button type="button" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor" stroke="none" /><g class="yes"><path d="M16.500 8.500a5 5 0 0 1 0 7M19.300 5.700a9 9 0 0 1 0 12.600" /></g><path class="no" d="m16.500 9 6 6m0-6-6 6" /></svg>Sound</button>
+        <button type="button" id="motion" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h7v14h-7z" fill="currentColor" stroke="none" /><g class="yes"><path d="M9 7H3m6 5H1m8 5H3" /></g><path class="no" d="M4 5v14" /></svg>Motion</button>
+      </div>
+    </header>
+    <main id="wall">
+      <div class="stage">
+        <canvas aria-hidden="true"></canvas><!--panels-->
+        <div class="grip"></div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
