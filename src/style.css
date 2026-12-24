@@ -298,6 +298,10 @@ video {
   object-fit: cover;
   object-position: 50% 0;
 }
+/* its numbers stand at the lower edge */
+video[data-still*='hum'] {
+  object-position: 50% 100%;
+}
 .words {
   padding: clamp(14px, 2.4vh, 40px) var(--edge) clamp(18px, 3vh, 44px) clamp(20px, 2.4vw, 56px);
   display: grid;
