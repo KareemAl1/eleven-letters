@@ -34,7 +34,7 @@ Then open <http://localhost:4351>. `npm start` builds the finished site and serv
 ## Use it
 
 - **Mouse or finger.** Play with a letter where it stands. Tap its name, or scroll, and it opens. The small name at the top jumps to any letter; tapping the open one closes it.
-- **Keyboard.** Tab goes through the letters, Enter opens, the arrow keys go to the next one, Escape goes back to the whole name.
+- **Keyboard.** Tab goes through the letters, Enter opens, the arrow keys go to the next one, the space bar plays with the open letter, Escape goes back to the whole name.
 - **Sound and Motion.** Two switches, top right, both on at first and both remembered. With motion off, panels change without moving and no film plays.
 - **No scripts.** All the words, links and stills are plain HTML.
 

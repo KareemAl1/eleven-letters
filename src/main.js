@@ -261,6 +261,7 @@ function draw() {
 
 // ---- the clock runs only while something moves
 let ticking = false,
+  sliding = false, // panels on their way
   before = 0,
   rested = 0,
   late = 0,
@@ -283,6 +284,7 @@ function tick(t) {
     if (calm()) s.x !== s.to && (s.set(s.to), (moving = true));
     else moving = s.step(dt) || moving;
   }
+  sliding = moving;
   if (moving) layout();
   else if (jumping) ((jumping = false), pace(16));
   let play = false;
@@ -312,7 +314,7 @@ function tick(t) {
   }
   draw();
   if (moving || play || scale !== sharp || cells.some((c) => c.dirty && c.on)) requestAnimationFrame(tick);
-  else ticking = false;
+  else ((ticking = false), grip()); // now that it stands still, the place for a finger is final
 }
 const stir = (c) => {
   c.live = true;
@@ -371,7 +373,7 @@ const ORDER = [0, 9, 3, 7, 5, 1, 8, 4, 6, 2, 10];
 function idle(ms = 2600) {
   clearTimeout(resting);
   resting = setTimeout(() => {
-    if (!document.hidden && !calm() && !hand && !ticking) {
+    if (!document.hidden && !calm() && !hand && !(open ? sliding : ticking)) {
       const c = open ? cells[open - 1] : cells[ORDER[turn++ % 11]];
       if (!open || !c.shown) {
         c.shown = open > 0;
@@ -382,6 +384,7 @@ function idle(ms = 2600) {
       }
     }
     if (!open) idle(soft ? 2600 : 1700);
+    else if (sliding && !cells[open - 1].shown) idle(250); // the panel is still opening
   }, ms);
 }
 
@@ -516,6 +519,15 @@ addEventListener('keydown', (e) => {
     go(clamp(open + d, 0, LAST));
     from = clamp(open + d, 0, LAST);
   } else if (e.key === 'Escape') go(0);
+  // the space bar plays with the open letter
+  else if (e.key === ' ' && open && !e.target.closest?.('button')) {
+    const c = cells[open - 1];
+    e.preventDefault();
+    c.quiet = false;
+    if (c.toy.tap) c.toy.tap(c.b.w / 2, c.b.h / 2, c.b);
+    else if (!calm()) c.toy.demo(c.b);
+    stir(c);
+  }
 });
 // a link that gets the keyboard brings its panel with it
 stage.addEventListener('focusin', (e) => {
