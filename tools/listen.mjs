@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 const url = (process.argv[2] || 'http://localhost:4351/') + '?test',
-  ids = ['taut', 'shy', 'storm', 'trivialab', 'handheld', 'pace', 'alibi', 'lumen', 'sona', 'work', 'hello'],
+  ids = ['taut', 'shy', 'storm', 'trivialab', 'dollop', 'hum', 'noon', 'fib', 'giddy', 'work', 'hello'],
   b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu'] });
 mkdirSync('shots/snd', { recursive: true });
 const circle = Array.from({ length: 60 }, (_, k) => [0.5 + 0.2 * Math.cos(k * 0.6), 0.3 + 0.17 * Math.sin(k * 0.6)]);

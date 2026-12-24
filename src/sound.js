@@ -198,6 +198,28 @@ function stop(k) {
   l.g.gain.setTargetAtTime(0, ac.currentTime, 0.03);
   l.o.stop(ac.currentTime + 0.2);
 }
+// a letter can bring its own sounds along: `static sounds = (kit) => ({ name(...a) {} })`
+export const teach = (make) =>
+  Object.assign(
+    play,
+    make({
+      puff,
+      tone,
+      string,
+      every,
+      stop,
+      loops,
+      get ac() {
+        return ac;
+      },
+      get out() {
+        return out;
+      },
+      get noise() {
+        return noise;
+      },
+    }),
+  );
 export function sound(name, ...a) {
   if (!ac || !on || ac.state !== 'running') return;
   play[name]?.(...a);

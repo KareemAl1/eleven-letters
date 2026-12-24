@@ -5,7 +5,7 @@ const out = process.argv[2],
   W = 1440,
   H = 810,
   b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu'] }),
-  ids = ['taut', 'shy', 'storm', 'trivialab', 'handheld', 'pace', 'alibi', 'lumen', 'sona', 'work', 'hello'],
+  ids = ['taut', 'shy', 'storm', 'trivialab', 'dollop', 'hum', 'noon', 'fib', 'giddy', 'work', 'hello'],
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   errs = new Set();
 const at = (p, i, u, v) => p.evaluate(([i, u, v]) => { const c = wallTest.cells[i]; return [c.x + c.b.x + u * c.b.w, 52 + c.y + c.b.y + v * c.b.h]; }, [i, u, v]);

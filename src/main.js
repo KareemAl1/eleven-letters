@@ -5,16 +5,16 @@ import Rope from './toys/rope.js';
 import Soap from './toys/soap.js';
 import Paper from './toys/paper.js';
 import Tiles from './toys/tiles.js';
-import Layers from './toys/layers.js';
-import Foam from './toys/foam.js';
-import Suspect from './toys/suspect.js';
-import Lit from './toys/lit.js';
-import Strings from './toys/strings.js';
+import Paint from './toys/paint.js';
+import Brass from './toys/brass.js';
+import Sun from './toys/sun.js';
+import Dominoes from './toys/dominoes.js';
+import Table from './toys/table.js';
 import Apple from './toys/apple.js';
 import Rule from './toys/rule.js';
 import { MAIL } from './content.js';
 
-const TOYS = [Rope, Soap, Paper, Tiles, Layers, Foam, Suspect, Lit, Strings, Apple, Rule],
+const TOYS = [Rope, Soap, Paper, Tiles, Paint, Brass, Sun, Dominoes, Table, Apple, Rule],
   $ = (s, r = document) => r.querySelector(s),
   root = document.documentElement,
   wall = $('#wall'),
@@ -23,6 +23,7 @@ const TOYS = [Rope, Soap, Paper, Tiles, Layers, Foam, Suspect, Lit, Strings, App
   ctx = canvas.getContext('2d', { alpha: false }),
   gripper = $('.grip'),
   LAST = 11;
+for (const T of TOYS) if (T.sounds) noise.teach(T.sounds);
 const calm = () => root.dataset.motion === 'calm';
 
 // ---- the panels

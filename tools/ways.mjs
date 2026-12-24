@@ -45,7 +45,7 @@ const hands = () => [
       say(/Open Trivialab/.test(await p.evaluate(() => document.activeElement.textContent)), 'the next Tab lands on its first link: ' + (await p.evaluate(() => document.activeElement.textContent.trim())));
       await p.keyboard.press('ArrowRight');
       await sleep(1200);
-      say((await open(p)) === 5 && p.url().endsWith('#handheld'), 'arrow moves on, address follows: ' + p.url());
+      say((await open(p)) === 5 && p.url().endsWith('#dollop'), 'arrow moves on, address follows: ' + p.url());
       await p.keyboard.press('Escape');
       await sleep(1300);
       say((await open(p)) === 0 && !p.url().includes('#'), 'Esc goes back to the whole name');
@@ -69,9 +69,9 @@ const hands = () => [
     },
     async () => {
       const p = await page();
-      await p.goto(url + '?test#pace');
+      await p.goto(url + '?test#hum');
       await sleep(1500);
-      say((await open(p)) === 6, 'a link with #pace opens PACE');
+      say((await open(p)) === 6, 'a link with #hum opens Hum');
       await p.mouse.move(700, 400);
       await p.mouse.wheel(0, 260);
       await sleep(1500);
@@ -101,7 +101,7 @@ const hands = () => [
     ...[320, 360, 430].map(async (w) => {
       const p = await page({ viewport: { width: w, height: 700 }, isMobile: true, hasTouch: true });
       const bad = [];
-      for (const id of ['', '#taut', '#storm', '#handheld', '#work', '#hello']) {
+      for (const id of ['', '#taut', '#storm', '#dollop', '#work', '#hello']) {
         await p.goto('about:blank');
         await p.goto(url + '?test' + id);
         await sleep(id ? 1100 : 3000);

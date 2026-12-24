@@ -123,6 +123,8 @@ export const shapes = {
       [[stem, bar], [w - rx, bar], ...arc(w - rx, ry, ix, iy, -Math.PI / 2, Math.PI / 2), [stem, waist - bar]],
     ];
   },
+  // the M upside down
+  W: (w, h) => shapes.M(w, h).map((o) => o.map(([x, y]) => [w - x, h - y])),
 };
 export function trace(ctx, outlines, dx = 0, dy = 0) {
   for (const o of outlines) {

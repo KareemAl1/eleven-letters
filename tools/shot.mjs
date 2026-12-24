@@ -12,7 +12,7 @@ await Promise.all(
       p = await c.newPage();
     p.on('console', (m) => m.type() === 'error' && errs.add(m.text()));
     p.on('pageerror', (e) => errs.add(String(e)));
-    await p.goto(url + '?test' + (k ? '#' + ['taut', 'shy', 'storm', 'trivialab', 'handheld', 'pace', 'alibi', 'lumen', 'sona', 'work', 'hello'][k - 1] : ''));
+    await p.goto(url + '?test' + (k ? '#' + ['taut', 'shy', 'storm', 'trivialab', 'dollop', 'hum', 'noon', 'fib', 'giddy', 'work', 'hello'][k - 1] : ''));
     await p.waitForTimeout(k ? 2500 : 3000);
     await p.screenshot({ path: `${out}/s${String(k).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 88 });
     await c.close();
