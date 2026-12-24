@@ -92,105 +92,56 @@ const every = (k, ms) => {
   last[k] = t;
   return true;
 };
-const NOTES = [130.81, 164.81, 196, 220, 261.63, 329.63, 392, 440, 523.25],
-  play = {
-    creak(k) {
-      if (every('creak', 90 - 60 * k) && Math.random() < 0.25 + k * 0.6) puff({ f: 300 + 500 * k + Math.random() * 200, q: 9, d: 0.018, v: 0.1 + 0.32 * k });
-    },
-    twang() {
-      tone({ f: 96, to: 70, d: 0.3, v: 0.2, type: 'triangle' });
-      puff({ f: 700, to: 240, d: 0.12, v: 0.14 });
-    },
-    flip(i) {
-      puff({ f: 1700 + (i % 5) * 130, to: 900, d: 0.045, v: 0.18, q: 2 });
-      tone({ f: 420 + (i % 5) * 60, to: 300, d: 0.05, v: 0.05, type: 'triangle' });
-    },
-    click(i) {
-      puff({ f: 2600, d: 0.014, v: 0.2, q: 3 });
-      tone({ f: 170 + i * 20, d: 0.03, v: 0.08 });
-    },
-    slide(k) {
-      puff({ f: 900 + 900 * k, d: 0.05, v: 0.1, q: 3 });
-    },
-    clack() {
-      for (let i = 0; i < 4; i++) (puff({ f: 1500 - i * 220, d: 0.03, v: 0.22, q: 2.5, at: i * 0.028 }), tone({ f: 190 - i * 16, d: 0.05, v: 0.09, at: i * 0.028 }));
-    },
-    foam(v) {
-      tone({ f: 120, to: 62, d: 0.13, v: 0.22 * v });
-    },
-    step(k) {
-      tone({ f: 128 + 40 * k, to: 60, d: 0.09, v: 0.16 });
-      puff({ f: 900, to: 400, d: 0.04, v: 0.08 });
-    },
-    lamp() {
-      puff({ f: 3200, d: 0.012, v: 0.18, q: 4 });
-      tone({ f: 116, d: 0.5, v: 0.03, type: 'sawtooth' });
-    },
-    caught() {
-      tone({ f: 196, d: 0.16, v: 0.08, type: 'square' });
-      tone({ f: 147, d: 0.34, v: 0.08, type: 'square', at: 0.15 });
-    },
-    hold(go) {
-      if (go) {
-        stop('hold');
-        const o = ac.createOscillator(),
-          g = ac.createGain(),
-          t = ac.currentTime;
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(196, t);
-        o.frequency.exponentialRampToValueAtTime(392, t + 0.85);
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(0.06, t + 0.1);
-        o.connect(g).connect(out);
-        o.start();
-        loops.hold = { o, g };
-        setTimeout(() => stop('hold'), 860);
-      } else stop('hold');
-    },
-    lit(i) {
-      [392, 494, 587, 784].forEach((f, k) => tone({ f: f * [1, 1.122, 0.891, 1.26][i], d: 0.7, v: 0.07, at: k * 0.05 }));
-    },
-    pluck(i, v) {
-      if (every('p' + i, 70)) string(NOTES[i], 0.09 * v); // nine of them ring at once
-    },
-    bite() {
-      for (let i = 0; i < 6; i++) puff({ f: 1300 + Math.random() * 2600, d: 0.02 + Math.random() * 0.03, v: 0.24, q: 1.4, at: i * 0.013 + Math.random() * 0.01 });
-    },
-    tick() {
-      puff({ f: 2300, d: 0.012, v: 0.16, q: 5 });
-    },
-    rule() {
-      for (let i = 0; i < 3; i++) puff({ f: 1900 - i * 200, d: 0.02, v: 0.2, q: 4, at: 0.05 + i * 0.11 });
-    },
-    pop() {
-      tone({ f: 900, to: 1900, d: 0.035, v: 0.12 });
-      puff({ f: 5200, to: 2500, d: 0.05, v: 0.14 });
-    },
-    dip() {
-      tone({ f: 300, to: 760, d: 0.22, v: 0.06 });
-    },
-    // the storm is one long noise that follows the crank
-    storm(k) {
-      if (!loops.storm) {
-        if (k < 0.02) return;
-        const s = ac.createBufferSource(),
-          b = ac.createBiquadFilter(),
-          g = ac.createGain();
-        s.buffer = noise;
-        s.loop = true;
-        b.type = 'bandpass';
-        b.Q.value = 0.8;
-        g.gain.value = 0;
-        s.connect(b).connect(g).connect(out);
-        s.start();
-        loops.storm = { s, b, g };
-      }
-      const { b, g } = loops.storm,
-        t = ac.currentTime;
-      g.gain.setTargetAtTime(k < 0.02 ? 0 : 0.02 + 0.2 * k * k, t, 0.12);
-      b.frequency.setTargetAtTime(260 + 900 * k + 160 * Math.sin(t * 1.7) * k, t, 0.2);
-    },
-  };
+const play = {
+  creak(k) {
+    if (every('creak', 90 - 60 * k) && Math.random() < 0.25 + k * 0.6) puff({ f: 300 + 500 * k + Math.random() * 200, q: 9, d: 0.018, v: 0.1 + 0.32 * k });
+  },
+  twang() {
+    tone({ f: 96, to: 70, d: 0.3, v: 0.2, type: 'triangle' });
+    puff({ f: 700, to: 240, d: 0.12, v: 0.14 });
+  },
+  flip(i) {
+    puff({ f: 1700 + (i % 5) * 130, to: 900, d: 0.045, v: 0.18, q: 2 });
+    tone({ f: 420 + (i % 5) * 60, to: 300, d: 0.05, v: 0.05, type: 'triangle' });
+  },
+  bite() {
+    for (let i = 0; i < 6; i++) puff({ f: 1300 + Math.random() * 2600, d: 0.02 + Math.random() * 0.03, v: 0.24, q: 1.4, at: i * 0.013 + Math.random() * 0.01 });
+  },
+  tick() {
+    puff({ f: 2300, d: 0.012, v: 0.16, q: 5 });
+  },
+  rule() {
+    for (let i = 0; i < 3; i++) puff({ f: 1900 - i * 200, d: 0.02, v: 0.2, q: 4, at: 0.05 + i * 0.11 });
+  },
+  pop() {
+    tone({ f: 900, to: 1900, d: 0.035, v: 0.12 });
+    puff({ f: 5200, to: 2500, d: 0.05, v: 0.14 });
+  },
+  dip() {
+    tone({ f: 300, to: 760, d: 0.22, v: 0.06 });
+  },
+  // the storm is one long noise that follows the crank
+  storm(k) {
+    if (!loops.storm) {
+      if (k < 0.02) return;
+      const s = ac.createBufferSource(),
+        b = ac.createBiquadFilter(),
+        g = ac.createGain();
+      s.buffer = noise;
+      s.loop = true;
+      b.type = 'bandpass';
+      b.Q.value = 0.8;
+      g.gain.value = 0;
+      s.connect(b).connect(g).connect(out);
+      s.start();
+      loops.storm = { s, b, g };
+    }
+    const { b, g } = loops.storm,
+      t = ac.currentTime;
+    g.gain.setTargetAtTime(k < 0.02 ? 0 : 0.02 + 0.2 * k * k, t, 0.12);
+    b.frequency.setTargetAtTime(260 + 900 * k + 160 * Math.sin(t * 1.7) * k, t, 0.2);
+  },
+};
 function stop(k) {
   const l = loops[k];
   if (!l) return;
