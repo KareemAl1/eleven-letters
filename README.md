@@ -1,6 +1,6 @@
 # Eleven letters
 
-My portfolio. KAREEM ALWAN has eleven letters, and I have nine projects, one job and one way to reach me, so the name is the index. Every letter is made from its project's own material and does what that project does: pull the K and its rope tightens, take the lamp off the A and the suspect under it moves. Open a letter and its panel squeezes the rest of the name out of the window.
+My portfolio. KAREEM ALWAN has eleven letters, and I have nine projects, one job and one way to reach me, so the name is the index. Every letter is made from its project's own material and does what that project does: pull the K and its rope tightens, push the first domino of the L and the whole letter lies down. Open a letter and its panel squeezes the rest of the name out of the window.
 
 ![The whole name on one wall, twelve flat panels](docs/wall.webp)
 
@@ -12,11 +12,11 @@ My portfolio. KAREEM ALWAN has eleven letters, and I have nine projects, one job
 | A | [Shy](https://github.com/KareemAl1/shy) | a soap film: stir it, pop it |
 | R | [Storm by Hand](https://github.com/KareemAl1/storm-by-hand) | torn paper and a crank: turn it |
 | E | [Trivialab](https://playtrivialab.com) | eleven question tiles: flip them |
-| E | [Handheld Studio](https://github.com/KareemAl1/handheld-studio) | five layers: pull them apart |
-| M | [PACE](https://github.com/KareemAl1/pace-studio) | shoe foam: hold it and it runs |
-| A | [Alibi](https://github.com/KareemAl1/alibi) | a suspect under a lamp: take the light away |
-| L | [Lumen](https://github.com/KareemAl1/lumen-habits) | a light: hold it for 850 ms |
-| W | [Sona](https://github.com/KareemAl1/sona-store) | nine strings: strum them |
+| E | [Dollop](https://github.com/KareemAl1/dollop) | thick oil paint: pull the knife through it |
+| M | [Hum](https://github.com/KareemAl1/hum) | a brass plate with sand on it: bow an edge |
+| A | [Noon](https://github.com/KareemAl1/noon) | a wall full of holes: move the sun |
+| L | [Fib](https://github.com/KareemAl1/fib) | one row of dominoes: push the first |
+| W | [Giddy](https://github.com/KareemAl1/giddy) | a turntable with eight carved horses: flick it |
 | A | Work | an apple: eat it, it counts |
 | N | Contact | a folding rule: unfold it |
 

@@ -72,7 +72,7 @@ export const panels = [
     line: 'Fat blobs of real paint. Drag the knife through them and walk away with a colour palette.',
     more: 'Blue and yellow make green here, because the colours mix as paint does, not as light: from the measured spectra of eight oil paints.',
     made: 'React, TypeScript, WebGL2 and paint written for the page',
-    live: 'https://dollop.vercel.app',
+    live: 'https://dollop-paint.vercel.app',
     code: 'https://github.com/KareemAl1/dollop',
     film: 'dollop',
   },
