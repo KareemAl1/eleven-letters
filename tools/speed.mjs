@@ -1,8 +1,9 @@
-// node tools/speed.mjs [size] [card|nocard] [url] : frames a second while somebody uses the page the ordinary way
+// node tools/speed.mjs [size] [card|nocard] [url] : frames a second while somebody uses the page the ordinary way.
+// In a real window beside the screen: without one Chrome counts too few
 import { chromium } from 'playwright-core';
 const [size = '1920x911@1', card = 'nocard', url = 'http://localhost:4351/'] = process.argv.slice(2),
   [, w, h, d] = size.match(/(\d+)x(\d+)@([\d.]+)/).map(Number),
-  b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', ...(card === 'card' ? ['--use-angle=d3d11', '--enable-gpu', '--disable-frame-rate-limit', '--disable-gpu-vsync'] : ['--use-gl=angle', '--use-angle=d3d11-warp-webgl', '--disable-gpu-compositing', '--disable-gpu-rasterization'])] }),
+  b = await chromium.launch({ channel: 'chrome', headless: false, args: ['--mute-audio', '--window-position=-6000,0', `--window-size=${w + 40},${h + 160}`, '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', ...(card === 'card' ? ['--use-angle=d3d11', '--enable-gpu', '--disable-frame-rate-limit', '--disable-gpu-vsync'] : ['--use-gl=angle', '--use-angle=d3d11-warp-webgl', '--disable-gpu-compositing', '--disable-gpu-rasterization'])] }),
   p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: d }),
   errs = [],
   rows = [];
