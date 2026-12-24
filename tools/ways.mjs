@@ -143,6 +143,7 @@ const hands = () => [
       await sleep(2600);
       await p.mouse.move(w * 0.4, h * 0.3, { steps: 3 });
       await sleep(700); // a letter grows, and the introduction must stay whole
+      for (let i = 0; i < 15 && (await intro(p)).length; i++) await sleep(200); // many pages at once: they come to rest later
       bad.push(...(await intro(p)));
       for (const id of ['#storm', '#work', '#taut']) {
         await p.goto('about:blank');

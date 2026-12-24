@@ -11,12 +11,12 @@ await Promise.all([
     // the wall alone: at the size a link preview gets, small print would only be noise
     const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
     await p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root{--bar:0px!important}.bar,.hint,.links,.play,.brief,.body,.to{display:none!important}.me{padding:24px 18px!important;font-size:21px!important}h1{font-size:36px!important}.tag b{font-size:19px!important}'; document.head.append(s); }));
-    await p.goto(url); await p.waitForTimeout(6000);
+    await p.goto(url); await p.waitForTimeout(10000);
     await p.screenshot({ path: 'public/share.jpg', type: 'jpeg', quality: 84 });
   })(),
   (async () => {
     const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
-    await p.goto(url); await p.waitForTimeout(6000);
+    await p.goto(url); await p.waitForTimeout(10000);
     await p.screenshot({ path: 'docs/wall.png' }); webp('docs/wall.png', 'docs/wall.webp');
     await p.keyboard.press('Tab'); await p.goto(url + '#storm'); await p.reload(); await p.waitForTimeout(4200);
     await p.screenshot({ path: 'docs/open.png' }); webp('docs/open.png', 'docs/open.webp');

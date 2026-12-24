@@ -48,7 +48,7 @@ Then open <http://localhost:4351>. `npm start` builds the finished site and serv
 
 **Only what moves is drawn.** A wall at rest costs nothing.
 
-**It runs without a graphics card.** Browsers with graphics acceleration turned off do all of this on the processor. There the page draws fewer dots while something moves and all of them as soon as it stops. Measured in Chrome that way on a 20-core Intel i7: 58 to 60 pictures a second at 2560 by 1300 on a screen set to 150%.
+**It runs without a graphics card.** Browsers with graphics acceleration turned off do all of this on the processor. There the page draws fewer dots while something moves and all of them as soon as it stops. Measured in Chrome that way on a 20-core Intel i7: 55 to 62 pictures a second at 2560 by 1300 on a screen set to 150%, and 95 or more at 1920 by 911.
 
 **Every sound is made on the spot** with Web Audio ([`sound.js`](src/sound.js)). There are no sound files.
 

@@ -126,7 +126,7 @@ class Sheet {
     for (const turn of [1, -1])
       for (const [f, bumps] of yield* this.half(cells, wide + 2, turn))
         if (f > 190 && f < 740) {
-          ways.push({ f, power: this.power(bumps, hx, wide + 3) });
+          ways.push({ f, power: yield* this.power(bumps, hx, wide + 3) });
           yield;
         }
     return ways.sort((p, q) => p.f - q.f).filter(({ f }, i, l) => !(f < l[i - 1]?.f * 1.012));
@@ -140,7 +140,7 @@ class Sheet {
       [A, B] = range(2, () => range(n, () => new Float64Array(n))),
       // only bumps this close ever meet
       from = (i, d = 3 * X + 3) => clamp(i - d, 0, n);
-    cells.forEach(([i, , bend, move], c) => {
+    for (const [c, [i, , bend, move]] of cells.entries()) {
       const at = spots[c].map((k) => id.get(k)),
         sign = range(16, (k) => (i + (k & 3) < X ? 1 : turn));
       for (let m = 0; m < 256; m++) {
@@ -151,15 +151,17 @@ class Sheet {
         A[p][q] += s * bend[m];
         B[p][q] += s * move[m];
       }
-    });
+      if (c % 40 === 39) yield;
+    }
     yield;
     // Cholesky
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < n; i++) {
       for (let j = from(i); j <= i; j++) {
         const s = A[i][j] - dot(A[i], A[j], from(i), j);
         A[i][j] = j < i ? s / A[j][j] : Math.sqrt(Math.max(s, A[i][i] * 1e-12));
       }
-    yield;
+      if (i % 30 === 29) yield;
+    }
     const L = Math.min(n, 40),
       [V, W, T] = [[], [], range(L, () => new Float64Array(L))],
       Q = range(L, (i) => floats(L, (j) => +(i === j)));
@@ -177,12 +179,13 @@ class Sheet {
       for (let i = 0; i < n; i++) v[i] = (v[i] - dot(A[i], v, from(i), i)) / A[i][i];
       for (let i = n - 1; i >= 0; i--) add(v, A[i], -(v[i] /= A[i][i]), from(i), i);
       W.forEach((q, j) => (T[j][k] = T[k][j] = dot(q, v, 0, n)));
-      if (k % 8 === 7) yield;
+      if (k % 2) yield;
     }
     // Jacobi: turn that small table until only its diagonal is left
-    for (let left = 1; left > 1e-20; yield) {
+    for (let left = 1; left > 1e-20;) {
       left = 0;
-      for (let p = 0; p < L; p++)
+      for (let p = 0; p < L; p++) {
+        if (p % 6 === 0) yield;
         for (let q = p + 1; q < L; q++) {
           const g = T[p][q];
           if (Math.abs(g) < 1e-14) continue;
@@ -194,6 +197,7 @@ class Sheet {
           for (let k = 0; k < L; k++) spin(T[k], T[k], p, q, c, s);
           for (let k = 0; k < L; k++) (spin(T[p], T[q], k, k, c, s), spin(Q[p], Q[q], k, k, c, s));
         }
+      }
     }
     return range(L, (o) => [T[o][o] > 0 ? HERTZ * Math.sqrt(Math.max(0, 1 / T[o][o] - 12)) : 0, Q[o]])
       .filter(([f]) => f)
@@ -206,7 +210,7 @@ class Sheet {
         return [f, bumps];
       });
   }
-  power(bumps, hx, X) {
+  *power(bumps, hx, X) {
     const { W } = this,
       P = new Float32Array(W * (ROWS + 2)),
       under = (x, n) => {
@@ -225,6 +229,7 @@ class Sheet {
           v = (P[j * W + i] = (p[0] * row[c] + p[1] * row[c + 1] + p[2] * row[c + 2] + p[3] * row[c + 3]) ** 2);
         if (this.free((i - 0.5) / ROWS, y)) ((sum += v), n++);
       }
+      if (j % 15 === 14) yield;
     }
     return P.map((v) => (v * n) / sum);
   }
@@ -359,7 +364,7 @@ function* turned(size) {
       broad = scratch(r * 0.13, a, 1700),
       at = ((a + (fine + broad) * 0.05) * 2048) & 2047;
     dots[k] = (fine + 0.5 < WARM[at] ? COPPER : BRASS)[(clamp(SHINE[at] + fine * 0.17 + broad * 0.1, 0, 0.999) * 256) | 0];
-    if (k % 24000 === 0) yield;
+    if (k % 6000 === 0) yield;
   }
   c.putImageData(im, 0, 0);
   return can;
@@ -533,7 +538,7 @@ export default class Brass {
         for (const t = performance.now(); performance.now() - t < 4;) if (work.next().done) return;
         this.soon = setTimeout(go, this.spots && this.busy() ? 300 : 6);
       };
-    this.soon = setTimeout(go, first ? 60 : 180);
+    this.soon = setTimeout(go, this.spots ? 180 : 420); // at the start after the other letters, which also wait for a size that lasts
   }
   // It has kept its size for a moment: sharp metal, and the notes of a sheet of just this shape
   *settle() {
@@ -559,6 +564,7 @@ export default class Brass {
       free.delete(best);
       songs[i] = best;
     });
+    yield;
     sand.move(now, calm() && !this.used && songs[0].power);
     Object.assign(this, { spots, songs, song: null, dirty: true });
     this.io.wake();
@@ -584,14 +590,16 @@ export default class Brass {
     put([['rgb(30 6 22 / .42)', WHOLE]], (0.02 + off.x * 0.6) * h);
     put(BOW, 0);
   }
-  // Metal, shadow and ground are drawn once for every size; the grains are set into a copy of that, dot by dot
+  // Metal, shadow and ground are drawn once for every size; the grains are set into a copy of that, dot by dot.
+  // While the panel slides, a picture of nearly this size is stretched a little instead
   print(ctx, b, t) {
     const { w, h } = b,
       z = t.a * (this.sliding ? 0.6 : 1),
       [left, up, right, low] = [0.05, 0.1, 0.12, 0.09].map((v) => Math.ceil(v * h * z)),
       [ex, ey] = [t.e, t.f].map((v) => (this.sliding ? 0 : v % 1)),
       key = [w, h, z, ex, ey].join();
-    if (key !== this.key) {
+    const near = this.sliding && this.key && Math.max(Math.abs(w / this.wide - 1), Math.abs(h / this.high - 1)) < 0.06;
+    if (!near && key !== this.key) {
       const W = Math.ceil(w * z + 1) + left + right,
         H = Math.ceil(h * z + 1) + up + low,
         can = (this.can ||= document.createElement('canvas')),
@@ -603,13 +611,15 @@ export default class Brass {
       c.setTransform(z, 0, 0, z, left + ex, up + ey);
       this.metal(c, b);
       const im = c.createImageData(W, H);
-      Object.assign(this, { key, c, W, H, z, im, ox: left + ex, oy: up + ey, dirty: true });
+      Object.assign(this, { key, c, W, H, z, im, wide: w, high: h, shown: this.now, ox: left + ex, oy: up + ey, dirty: true });
       this.bare = new Uint32Array(c.getImageData(0, 0, W, H).data.buffer);
       this.dots = new Uint32Array(im.data.buffer);
       this.grain((z * h) / ROWS);
     }
     if (this.dirty) this.sprinkle();
-    ctx.setTransform(t.a / z, 0, 0, t.a / z, t.e - (this.ox * t.a) / z, t.f - (this.oy * t.a) / z);
+    const sx = ((t.a / this.z) * w) / this.wide,
+      sy = ((t.a / this.z) * h) / this.high;
+    ctx.setTransform(sx, 0, 0, sy, t.e - this.ox * sx, t.f - this.oy * sy);
     ctx.drawImage(this.can, 0, 0);
     ctx.setTransform(t);
   }
@@ -677,11 +687,11 @@ export default class Brass {
   }
   sprinkle() {
     this.dirty = false;
-    const { sand, dots, bare, W, H, K, ink, thick, mid, ox, oy, now, z: scale } = this,
+    const { sand, dots, bare, W, H, K, ink, thick, mid, ox, oy, shown, high, z: scale } = this,
       { x, y, z, air, sheet } = sand,
-      s = scale * this.h,
-      n = Math.round(sand.n * Math.min(1, now.area / sheet.area)),
-      same = Math.abs(now.a - sheet.a) < 0.004,
+      s = scale * high,
+      n = Math.round(sand.n * Math.min(1, shown.area / sheet.area)),
+      same = Math.abs(shown.a - sheet.a) < 0.004,
       set = (px, py, which) => {
         const i = Math.floor(px),
           j = Math.floor(py);
@@ -696,7 +706,7 @@ export default class Brass {
           }
       },
       at = range(n, (i) => {
-        const [u, v] = same ? [x[i], y[i]] : sheet.same(now, x[i], y[i]);
+        const [u, v] = same ? [x[i], y[i]] : sheet.same(shown, x[i], y[i]);
         return [u * s + ox, v * s + oy, z[i] * s];
       });
     dots.set(bare);
